@@ -9,5 +9,4 @@ def displaysolves(cursor):
     cursor.execute(query_2)
     results = cursor.fetchall()
     print("All solves with username, type, time, penalty, and date:")
-    for row in results:
-        print(row[0] + " solved a " + row[1] + " in " + str(row[2]) + "ms\nPenalty: " + str(row[3]) + "\nDate: " + str(row[4]) + "\n")
+    for row in results: print(row[0] + " solved a " + row[1] + " in " + str(row[2]) + "ms\nPenalty: " + str(row[3]) + "\nDate: " + str(row[4]) + "\n")
