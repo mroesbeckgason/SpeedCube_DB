@@ -236,6 +236,17 @@ def add_algorithm(user_id, name, notation, description, cube_id):
     )
 
 
+def delete_solve(solve_id):
+    db.execute(
+        "DELETE FROM ALG_USAGE WHERE SOLVE_ID = %s",
+        (solve_id,),
+    )
+    return db.execute(
+        "DELETE FROM SOLVE WHERE SOLVE_ID = %s",
+        (solve_id,),
+    )
+
+
 # ---------------------------------------------------------------- reports
 def report_best_per_cube():
     return db.query(

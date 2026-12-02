@@ -74,6 +74,13 @@ button:hover { filter: brightness(1.08); }
 .stack button { align-self: flex-start; }
 form.inline { display: inline; margin-left: 8px; }
 form.inline button { padding: 3px 10px; font-size: .85rem; }
+.delete-btn {
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 16px;
+    height: 24px;
+    min-height: 0;
+}
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
 @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }

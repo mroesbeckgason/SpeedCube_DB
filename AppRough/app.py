@@ -107,6 +107,13 @@ def solves():
         solvers=queries.solve_users(),
     )
 
+@app.route("/solves/delete/<int:solve_id>", methods=["POST"])
+def delete_solve(solve_id):
+    try:
+        queries.delete_solve(solve_id)
+    except mysql.connector.Error as err:
+        flash(f"Database says: {db_error_text(err)}", "error")
+    return redirect(url_for("solves"))
 
 @app.route("/fastest")
 def fastest():
