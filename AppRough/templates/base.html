@@ -17,6 +17,7 @@
     <a href="{{ url_for('friends') }}">Friends</a>
     <a href="{{ url_for('algorithms') }}">Algorithms</a>
     <a href="{{ url_for('reports') }}">Reports</a>
+    <a href="{{ url_for('profile', user_id=me.USER_ID) }}">Profile</a>
   </nav>
   {% if me %}
   <form class="viewer" method="post" action="{{ url_for('switch_user') }}">

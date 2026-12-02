@@ -13,9 +13,14 @@
     </select>
   </label>
 
-  <label>Time
-    <input name="time" placeholder="14.532 or 1:02.345" required value="{{ request.form.get('time', '') }}">
-  </label>
+  <label>Time</label>
+  <div class="timer-container">
+    <div class="timer-input">
+      <input id="time-input" name="time" placeholder="14.532 or 1:02.345" required value="{{ request.form.get('time', '') }}"\>
+      <button type="button" id="timer-button" class="timer-start">Start Timer</button>
+    </div>
+    <span id="timer-display"></span>
+  </div>
 
   <label>Penalty
     <select name="penalty">
@@ -43,4 +48,5 @@
 
   <button type="submit">Save solve</button>
 </form>
+<script src="{{ url_for('static', filename='js/timer.js') }}"></script>
 {% endblock %}
