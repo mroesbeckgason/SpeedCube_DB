@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Log a solve{% endblock %}
+{% block content %}
+<h1>Log a solve</h1>
+<p class="lede">Saving as <strong>{{ me.USERNAME }}</strong>. Change the user in the top-right selector.</p>
+
+<form class="stack" method="post">
+  <label>Cube type
+    <select name="cube_id" required>
+      {% for c in cubes %}
+      <option value="{{ c.CUBE_ID }}" {{ 'selected' if request.form.get('cube_id') == c.CUBE_ID|string or (not request.form and c.NAME == '3x3') }}>{{ c.NAME }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Time
+    <input name="time" placeholder="14.532 or 1:02.345" required value="{{ request.form.get('time', '') }}">
+  </label>
+
+  <label>Penalty
+    <select name="penalty">
+      <option value="">None</option>
+      <option value="+2" {{ 'selected' if request.form.get('penalty') == '+2' }}>+2</option>
+      <option value="DNF" {{ 'selected' if request.form.get('penalty') == 'DNF' }}>DNF</option>
+    </select>
+  </label>
+
+  <label>Scramble (optional)
+    <input name="scramble" maxlength="100" value="{{ request.form.get('scramble', '') }}">
+  </label>
+
+  <label>Algorithms used (optional, hold Ctrl/Cmd for several)
+    <select name="alg_ids" multiple size="6">
+      {% for a in algs %}
+      <option value="{{ a.ALG_ID }}">{{ a.NAME or a.NOTATION }}{% if a.CUBE_NAME %} ({{ a.CUBE_NAME }}){% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Notes on the algorithms (optional)
+    <input name="notes" maxlength="150" value="{{ request.form.get('notes', '') }}">
+  </label>
+
+  <button type="submit">Save solve</button>
+</form>
+{% endblock %}

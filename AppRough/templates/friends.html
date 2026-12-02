@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Friends{% endblock %}
+{% block content %}
+<h1>Friends of {{ me.USERNAME }}</h1>
+
+<div class="grid">
+  <section>
+    <h2>Friends</h2>
+    <ul class="plain">
+    {% for f in friends %}
+      <li><a href="{{ url_for('profile', user_id=f.USER_ID) }}">{{ f.USERNAME }}</a>
+        {% if f.DISPLAY_NAME %}<span class="muted">({{ f.DISPLAY_NAME }})</span>{% endif %}</li>
+    {% else %}
+      <li class="empty">No friends yet.</li>
+    {% endfor %}
+    </ul>
+
+    <h2>Requests waiting for you</h2>
+    <ul class="plain">
+    {% for r in incoming %}
+      <li>
+        {{ r.USERNAME }}
+        <form class="inline" method="post" action="{{ url_for('accept_friend') }}">
+          <input type="hidden" name="requester_id" value="{{ r.REQUESTER_ID }}">
+          <button type="submit">Accept</button>
+        </form>
+      </li>
+    {% else %}
+      <li class="empty">Nothing pending.</li>
+    {% endfor %}
+    </ul>
+
+    <h2>Requests you sent</h2>
+    <ul class="plain">
+    {% for r in outgoing %}
+      <li>{{ r.USERNAME }} <span class="tag status-{{ r.STATUS|lower }}">{{ r.STATUS }}</span></li>
+    {% else %}
+      <li class="empty">None sent.</li>
+    {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Send a friend request</h2>
+    <form class="stack" method="post">
+      <label>To
+        <select name="recipient_id">
+          {% for u in all_users %}
+          <option value="{{ u.USER_ID }}">{{ u.USERNAME }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit">Send request</button>
+    </form>
+    <p class="note">Try sending a request to yourself: the <code>NO_SELF_FRIENDS</code> trigger rejects it and
+      the database's own message is shown above. Accepting a request that is not pending is rejected by
+      <code>ACCEPT_REQUEST</code> the same way.</p>
+  </section>
+</div>
+{% endblock %}

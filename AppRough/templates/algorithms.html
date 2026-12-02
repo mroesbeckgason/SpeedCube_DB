@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Algorithms{% endblock %}
+{% block content %}
+<h1>Algorithm library</h1>
+
+<form class="filters" method="get">
+  <label>Cube
+    <select name="cube_id">
+      <option value="">All</option>
+      {% for c in cubes %}
+      <option value="{{ c.CUBE_ID }}" {{ 'selected' if c.CUBE_ID == sel_cube }}>{{ c.NAME }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Filter</button>
+</form>
+
+<table>
+  <thead><tr><th>Name</th><th>Cube</th><th>Notation</th><th>Description</th><th>Saved by</th></tr></thead>
+  <tbody>
+  {% for a in rows %}
+    <tr>
+      <td>{{ a.NAME or '—' }}</td>
+      <td>{{ a.CUBE_NAME or '—' }}</td>
+      <td><code>{{ a.NOTATION }}</code></td>
+      <td>{{ a.DESCRIPTION or '' }}</td>
+      <td>{{ a.AUTHOR or '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No algorithms.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Add an algorithm</h2>
+<form class="stack" method="post">
+  <label>Name
+    <input name="name" maxlength="20">
+  </label>
+  <label>Cube type
+    <select name="cube_id">
+      <option value="">Any / unspecified</option>
+      {% for c in cubes %}
+      <option value="{{ c.CUBE_ID }}">{{ c.NAME }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Notation
+    <input name="notation" maxlength="100" required placeholder="R U R' U'">
+  </label>
+  <label>Description
+    <input name="description" maxlength="150">
+  </label>
+  <button type="submit">Save as {{ me.USERNAME }}</button>
+</form>
+{% endblock %}

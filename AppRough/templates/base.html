@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Cube Timer{% endblock %} · Cube Timer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('home') }}">Cube Timer</a>
+  <nav>
+    <a href="{{ url_for('solves') }}">Solves</a>
+    <a href="{{ url_for('fastest') }}">Fastest</a>
+    <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
+    <a href="{{ url_for('new_solve') }}">Log a solve</a>
+    <a href="{{ url_for('friends') }}">Friends</a>
+    <a href="{{ url_for('algorithms') }}">Algorithms</a>
+    <a href="{{ url_for('reports') }}">Reports</a>
+  </nav>
+  {% if me %}
+  <form class="viewer" method="post" action="{{ url_for('switch_user') }}">
+    <label for="viewer-select">Viewing as</label>
+    <select id="viewer-select" name="user_id" onchange="this.form.submit()">
+      {% for u in all_users %}
+      <option value="{{ u.USER_ID }}" {{ 'selected' if u.USER_ID == me.USER_ID }}>{{ u.USERNAME }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button>Go</button></noscript>
+  </form>
+  {% endif %}
+</header>
+
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer>
+  <form method="post" action="{{ url_for('reset') }}"
+        onsubmit="return confirm('Drop and rebuild all tables with the original sample data?');">
+    <button class="link-danger" type="submit">Reset demo data</button>
+  </form>
+</footer>
+</body>
+</html>

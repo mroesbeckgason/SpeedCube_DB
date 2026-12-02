@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Cube Timer</h1>
+<p class="lede">A front end for the Milestone 2 database: solves, algorithms, friends, and leaderboards.</p>
+
+<div class="stats">
+  <div class="stat"><span>{{ stats.users }}</span>users</div>
+  <div class="stat"><span>{{ stats.solves }}</span>solves</div>
+  <div class="stat"><span>{{ stats.algorithms }}</span>algorithms</div>
+  <div class="stat"><span>{{ stats.friendships }}</span>friendships</div>
+</div>
+
+<h2>What each page shows</h2>
+<table>
+  <thead><tr><th>Page</th><th>Database feature</th></tr></thead>
+  <tbody>
+    <tr><td><a href="{{ url_for('solves') }}">Solves</a></td><td>3-table join (USER, SOLVE, CUBE_TYPE) with filters</td></tr>
+    <tr><td><a href="{{ url_for('fastest') }}">Fastest</a></td><td>Subquery with MIN per cube type, DNFs excluded</td></tr>
+    <tr><td><a href="{{ url_for('leaderboard') }}">Leaderboard</a></td><td><code>DISPLAY_LEADERBOARD</code> stored procedure</td></tr>
+    <tr><td><a href="{{ url_for('new_solve') }}">Log a solve</a></td><td>INSERT into SOLVE and ALG_USAGE in one transaction</td></tr>
+    <tr><td><a href="{{ url_for('friends') }}">Friends</a></td><td><code>ACCEPT_REQUEST</code> procedure and <code>NO_SELF_FRIENDS</code> trigger</td></tr>
+    <tr><td><a href="{{ url_for('algorithms') }}">Algorithms</a></td><td>ALGORITHM joined to CUBE_TYPE and USER</td></tr>
+    <tr><td><a href="{{ url_for('reports') }}">Reports</a></td><td>Aggregates, outer joins, UNION ALL</td></tr>
+  </tbody>
+</table>
+{% endblock %}

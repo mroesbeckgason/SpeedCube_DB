@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Solves{% endblock %}
+{% block content %}
+<h1>All solves</h1>
+
+<form class="filters" method="get">
+  <label>User
+    <select name="user_id">
+      <option value="">All</option>
+      {% for u in all_users %}
+      <option value="{{ u.USER_ID }}" {{ 'selected' if u.USER_ID == sel_user }}>{{ u.USERNAME }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Cube
+    <select name="cube_id">
+      <option value="">All</option>
+      {% for c in cubes %}
+      <option value="{{ c.CUBE_ID }}" {{ 'selected' if c.CUBE_ID == sel_cube }}>{{ c.NAME }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Filter</button>
+</form>
+
+<table>
+  <thead><tr><th>User</th><th>Cube</th><th class="num">Time</th><th>Penalty</th><th>Date</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.USERNAME }}</td>
+      <td>{{ r.CUBE_NAME }}</td>
+      <td class="num">{{ r.TIME|ms }}</td>
+      <td>{{ r.PENALTY or '' }}</td>
+      <td>{{ r.DATE.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No solves match.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<p class="note">Users with at least one solve:
+  {{ solvers | map(attribute='USERNAME') | join(', ') }}</p>
+{% endblock %}

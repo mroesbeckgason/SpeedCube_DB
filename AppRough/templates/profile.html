@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ user.USERNAME }}{% endblock %}
+{% block content %}
+<h1>{{ user.DISPLAY_NAME or user.USERNAME }} <small>@{{ user.USERNAME }}</small></h1>
+<p class="lede">{{ user.EMAIL }} · {{ friend_count }} friend{{ '' if friend_count == 1 else 's' }}
+  {% if friends %}({{ friends | map(attribute='USERNAME') | join(', ') }}){% endif %}</p>
+
+<h2>Solves</h2>
+<table>
+  <thead><tr><th>Cube</th><th class="num">Time</th><th>Penalty</th><th>Date</th><th>Algorithms used</th></tr></thead>
+  <tbody>
+  {% for s in solves %}
+    <tr>
+      <td>{{ s.CUBE_NAME }}</td>
+      <td class="num">{{ s.TIME|ms }}</td>
+      <td>{{ s.PENALTY or '' }}</td>
+      <td>{{ s.DATE.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>
+        {% for u in used.get(s.SOLVE_ID, []) %}
+          <span class="tag" {% if u.NOTES %}title="{{ u.NOTES }}"{% endif %}>{{ u.NAME }}</span>
+        {% endfor %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No solves yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Saved algorithms</h2>
+<table>
+  <thead><tr><th>Name</th><th>Cube</th><th>Notation</th><th>Description</th></tr></thead>
+  <tbody>
+  {% for a in algs %}
+    <tr>
+      <td>{{ a.NAME }}</td>
+      <td>{{ a.CUBE_NAME or '—' }}</td>
+      <td><code>{{ a.NOTATION }}</code></td>
+      <td>{{ a.DESCRIPTION or '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="empty">No saved algorithms.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

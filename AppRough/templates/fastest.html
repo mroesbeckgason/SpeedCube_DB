@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Fastest{% endblock %}
+{% block content %}
+<h1>Fastest solve per cube type</h1>
+<p class="lede">The record for each cube. DNF attempts are not eligible.</p>
+<table>
+  <thead><tr><th>Cube</th><th>User</th><th class="num">Time</th><th>Penalty</th><th>Date</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.CUBE_NAME }}</td>
+      <td>{{ r.USERNAME }}</td>
+      <td class="num">{{ r.TIME|ms }}</td>
+      <td>{{ r.PENALTY or '' }}</td>
+      <td>{{ r.DATE.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No solves yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

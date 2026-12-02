@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<h1>Leaderboard</h1>
+<p class="lede">Runs the <code>DISPLAY_LEADERBOARD(cube_id, limit)</code> stored procedure: each user's best non-DNF time.</p>
+
+<form class="filters" method="get">
+  <label>Cube
+    <select name="cube_id">
+      {% for c in cubes %}
+      <option value="{{ c.CUBE_ID }}" {{ 'selected' if c.CUBE_ID == sel_cube }}>{{ c.NAME }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Top
+    <input type="number" name="limit" min="1" max="100" value="{{ limit }}">
+  </label>
+  <button type="submit">Show</button>
+</form>
+
+<table>
+  <thead><tr><th>#</th><th>User</th><th class="num">Best time</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ r.USERNAME }}</td>
+      <td class="num">{{ r.RECORDED_TIME|ms }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="empty">No solves recorded for this cube.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

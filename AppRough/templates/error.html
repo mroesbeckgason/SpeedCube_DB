@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Database error{% endblock %}
+{% block content %}
+<h1>Database error</h1>
+<div class="flash error">{{ message }}</div>
+<p>Check that MySQL is running, the <code>DB_*</code> environment variables are right, and the tables exist (use <strong>Reset demo data</strong> below to build them).</p>
+{% endblock %}

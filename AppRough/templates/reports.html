@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+
+<h2>Best time ever for each cube type</h2>
+<table>
+  <thead><tr><th>Cube</th><th>User</th><th class="num">Time</th></tr></thead>
+  <tbody>
+  {% for r in best_cube %}
+    <tr><td>{{ r.CUBE_NAME }}</td><td>{{ r.USERNAME }}</td><td class="num">{{ r.TIME|ms }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Every user's best time (NULL if no solves)</h2>
+<table>
+  <thead><tr><th>User</th><th>Cube</th><th class="num">Time</th></tr></thead>
+  <tbody>
+  {% for r in best_user %}
+    <tr><td>{{ r.USERNAME }}</td><td>{{ r.CUBE_NAME or '—' }}</td><td class="num">{{ r.TIME|ms }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Users with a 3x3 time of 10 seconds or under</h2>
+<table>
+  <thead><tr><th>User</th><th class="num">Fastest 3x3</th></tr></thead>
+  <tbody>
+  {% for r in sub10 %}
+    <tr><td>{{ r.USERNAME }}</td><td class="num">{{ r.TIME|ms }}</td></tr>
+  {% else %}
+    <tr><td colspan="2" class="empty">Nobody yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Friend count per user</h2>
+<table>
+  <thead><tr><th>User</th><th class="num">Friends</th></tr></thead>
+  <tbody>
+  {% for r in friend_counts %}
+    <tr><td>{{ r.USERNAME }}</td><td class="num">{{ r.FRIEND_COUNT }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Most recently solved cube per user</h2>
+<table>
+  <thead><tr><th>User</th><th>Cube</th><th>Date</th></tr></thead>
+  <tbody>
+  {% for r in latest %}
+    <tr><td>{{ r.USERNAME }}</td><td>{{ r.CUBE_NAME }}</td><td>{{ r.DATE.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
