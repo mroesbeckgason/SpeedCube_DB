@@ -202,7 +202,6 @@ def solveusers(cursor):
     #prints all usernames in a single line
     print(", ".join(results))
 
-recentSolves(cursor)
 
 
 conn.close()
