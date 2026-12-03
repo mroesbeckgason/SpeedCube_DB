@@ -15,7 +15,7 @@ def listCubesBestTimes():
         WHERE S.PENALTY IS NULL OR S.PENALTY != 'DNF'
         ORDER BY C.CUBE_ID
     """
-    return db.query(sql)
+    return db.query(sql, ())
 
 def listPlayersBestTimes():
     sql = """
@@ -33,7 +33,7 @@ def listPlayersBestTimes():
             ) AS T ON S.TIME = T.MIN_TIME
             ORDER BY U.USER_ID;
             """
-    return db.query(sql)
+    return db.query(sql, ())
 
 def underTenOnThree():
     sql = """
@@ -125,3 +125,7 @@ def solveUsers():
               ORDER BY U.USERNAME 
               """
     return db.query(sql)
+
+def deleteSolve(solve_id):
+    sql = "DELETE FROM SOLVE WHERE SOLVE_ID = %s"
+    return db.execute(sql, (solve_id,))

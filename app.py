@@ -59,14 +59,29 @@ def main():
                 + str(row[4]) + "\n")
 
     # Users that have a solve
-        results = queries.solveUsers()
-        results = [row[0] for row in results]
-        print("Users that have a solve:")
-        #prints all usernames in individual lines
-        #for row in results: print(row)
-    
-        #prints all usernames in a single line
-        print(", ".join(results))
+    results = queries.solveUsers()
+    results = [row[0] for row in results]
+    print("Users that have a solve:")
+    #prints all usernames in individual lines
+    #for row in results: print(row)
+
+    #prints all usernames in a single line
+    print(", ".join(results))
+
+    delete_solve()
+
+def delete_solve():
+    try:
+        solve_id = int(input("Solve ID to delete: "))
+    except ValueError:
+        print("Solve ID must be a number.")
+        return
+
+    deleted = queries.deleteSolve(solve_id)
+    if deleted:
+        print(f"Solve {solve_id} deleted.")
+    else:
+        print(f"No solve with ID {solve_id}.")
 
 if __name__ == "__main__":
     main()

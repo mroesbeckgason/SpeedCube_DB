@@ -14,11 +14,23 @@ def get_conn():
 
     return conn
 
-def query(sql):
+def query(sql, params=None):
     conn = get_conn()
     try:
         cur = conn.cursor()
-        cur.execute(sql)
+        cur.execute(sql, params or ())
         return cur.fetchall()
+    finally:
+        conn.close()
+
+
+def execute(sql, params=None):
+    """Run an INSERT/UPDATE/DELETE, commit it, return how many rows it affected."""
+    conn = get_conn()
+    try:
+        cur = conn.cursor()
+        cur.execute(sql, params or ())
+        conn.commit()
+        return cur.rowcount
     finally:
         conn.close()
