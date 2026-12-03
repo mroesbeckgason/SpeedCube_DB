@@ -129,3 +129,10 @@ def solveUsers():
 def deleteSolve(solve_id):
     sql = "DELETE FROM SOLVE WHERE SOLVE_ID = %s"
     return db.execute(sql, (solve_id,))
+
+def createSolve(user_id, cube_id, time_ms, scramble, date, penalty):
+    sql = """
+        INSERT INTO SOLVE (USER_ID, CUBE_ID, `TIME`, SCRAMBLE, `DATE`, PENALTY)
+        VALUES (%s, %s, %s, %s, %s, %s)
+    """
+    return db.execute(sql, (user_id, cube_id, time_ms, scramble, date, penalty))
