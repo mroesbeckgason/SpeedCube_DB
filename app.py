@@ -1,31 +1,72 @@
-import mysql.connector
-from mysql.connector import Error
-import os
-from dotenv import load_dotenv
-import displaysolves
+import queries
 
-load_dotenv()
+def main():
+    # Fastest times per cube
+    results = queries.listCubesBestTimes()
+    print("fastest times per cube type:")
+    for row in results:
+        time = f"{int(row[2]) / 1000:.3f}"
+        print(row[0] + " solved a " + row[1] + " in " + str(time) + "\n")
 
-try:
-    connection = mysql.connector.connect(
-        host=os.getenv("DB_HOST"),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
-    )
+    # Fastest times per user
+    results = queries.listPlayersBestTimes()
+    print("fastest player times")
+    for row in results:
+        name, event, raw_time = row[0], row[1], row[2]
+        if event is None or raw_time is None:
+            continue
 
-    if connection.is_connected():
-        cursor = connection.cursor()
+        time = f"{int(raw_time) / 1000:.3f}"
+        print(f"{name} solved a {event} in {time}\n")
 
-        displaysolves.displaysolves(cursor)
-        
-        print("Record inserted successfully")
+    # Sub-10 3x3
+    results = queries.underTenOnThree()
+    print("Users who have achieved a time of less than 10 seconds on the 3x3")
+    for row in results:
+        name, raw_time = row[0], row[1]
+        time = f"{int(raw_time) / 1000:.3f}"
+        print(f"{name} solved the 3x3 in {time} seconds.\n")
 
-except Error as e:
-    print("Error:", e)
+    # Friend Count
+    results = queries.friendCount()
+    print("List all users' friend count")
+    for row in results:
+            user, count = row[0], row[1]
+            print(f"{user} has {count} freinds.")
 
-finally:
-    if connection.is_connected():
-        cursor.close()
-        connection.close()
-        print("MySQL connection closed")
+    # Recent Solves
+    results = queries.recentSolves()
+    print("List all users' most recent solve")
+    for row in results:
+        user, date, cube = row[0], row[1], row[2]
+        print(f"{user} last solve was on {date} with a {cube}.")
+
+    # Display all solves
+    results = queries.displaySolves()
+    print("All solves with username, type, time, penalty, and date:")
+    for row in results:
+        print(row[0] + " solved a " + row[1] +
+                " in " + str(row[2]) + "ms\nPenalty: " +
+                str(row[3]) + "\nDate: " + str(row[4]) + "\n")
+
+    # Fastest solves
+    results = queries.fastestSolves()
+    print("Fastest solve per cube type:")
+    for row in results:
+        print(row[0] + " solved a " + row[1] +
+                " the fastest in " + str(row[2]) +
+                "ms\nPenalty: " + str(row[3]) + "\nDate: "
+                + str(row[4]) + "\n")
+
+    # Users that have a solve
+        results = queries.solveUsers()
+        results = [row[0] for row in results]
+        print("Users that have a solve:")
+        #prints all usernames in individual lines
+        #for row in results: print(row)
+    
+        #prints all usernames in a single line
+        print(", ".join(results))
+
+if __name__ == "__main__":
+    main()
