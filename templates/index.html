@@ -76,17 +76,26 @@
   <h2>Your recent solves</h2>
   {% if solves %}
   <table>
-    <tr><th>Cube</th><th>Time</th><th>Scramble</th><th>Date</th><th>Penalty</th></tr>
-    {% for s in solves %}
-    <tr>
-      <td>{{ s[0] }}</td>
-      <td class="time">{{ "%.3f"|format(s[1] / 1000) }}</td>
-      <td>{{ s[2] or "" }}</td>
-      <td>{{ s[3] }}</td>
-      <td>{{ s[4] or "" }}</td>
-    </tr>
-    {% endfor %}
-  </table>
+  <tr>
+    <th>Cube</th><th>Time</th><th>Scramble</th><th>Date</th><th>Penalty</th><th></th>
+  </tr>
+  {% for s in solves %}
+  <tr>
+    <td>{{ s[0] }}</td>
+    <td class="time">{{ "%.3f"|format(s[1] / 1000) }}</td>
+    <td>{{ s[2] or "" }}</td>
+    <td>{{ s[3] }}</td>
+    <td>{{ s[4] or "" }}</td>
+    <td>
+      <form method="post" action="/solves/delete"
+            onsubmit="return confirm('Delete this solve?');">
+        <input type="hidden" name="solve_id" value="{{ s[5] }}">
+        <button type="submit" class="danger">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
   {% else %}
   <p class="empty">No solves yet. Hold space and go!</p>
   {% endif %}

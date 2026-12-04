@@ -139,8 +139,10 @@ def createSolve(user_id, cube_id, time_ms, scramble, date, penalty):
 
 def listUserTimes(user_id):
     sql = """
-            SELECT CUBE_ID, TIME, SCRAMBLE, DATE, PENALTY
-            FROM SOLVE
+            SELECT C.NAME, S.TIME, S.SCRAMBLE, S.DATE, S.PENALTY, S.SOLVE_ID
+            FROM SOLVE AS S
+            INNER JOIN CUBE_TYPE AS C
+            ON C.CUBE_ID = S.CUBE_ID
             WHERE USER_ID = %s
             ORDER BY DATE DESC
             """
