@@ -159,3 +159,22 @@ def displayLeaderboard(cube_id):
         CALL DISPLAY_LEADERBOARD(%s, 10)
     """
     return db.query(sql, (cube_id,))
+
+def listSolveAlgorithms(solve_id):
+    sql = """
+        SELECT A.ALG_ID, A.NAME, A.NOTATION, AU.NOTES
+        FROM ALGORITHM AS A
+        INNER JOIN ALG_USAGE AS AU
+        ON AU.ALG_ID = A.ALG_ID
+        WHERE AU.SOLVE_ID = %s
+        ORDER BY A.NAME
+    """
+    return db.query(sql, (solve_id,))
+
+def listAlgorithms():
+    sql = "SELECT ALG_ID, NAME, NOTATION FROM ALGORITHM ORDER BY NAME"
+    return db.query(sql, ())
+
+def addSolveAlgorithm(solve_id, algorithm_id, notes=None):
+    sql = "INSERT INTO ALG_USAGE (SOLVE_ID, ALG_ID, NOTES) VALUES (%s, %s, %s)"
+    return db.execute(sql, (solve_id, algorithm_id, notes,))

@@ -127,6 +127,42 @@ def reports():
         latest=rows(queries.recentSolves(), ["USERNAME", "NEWEST_DATE", "NAME"]),
     )
 
+@app.route("/solves/<int:solve_id>/algorithms")
+def solve_algorithms(solve_id):
+    try:
+        data = queries.listSolveAlgorithms(solve_id)
+    except mysql.connector.Error as err:
+        return jsonify(error=db_error_text(err)), 500
+    return jsonify([{"id": r[0], "name": r[1], "notation": r[2], "notes": r[3]} for r in data])
+
+
+@app.route("/solves/<int:solve_id>/algorithms", methods=["POST"])
+def add_solve_algorithm(solve_id):
+    body = request.get_json(silent=True) or {}
+    algorithm_id = to_int(body.get("algorithm_id"))
+    if not algorithm_id:
+        return jsonify(error="Pick an algorithm."), 400
+    notes = (body.get("notes") or "").strip() or None
+
+    try:
+        queries.addSolveAlgorithm(solve_id, algorithm_id, notes)
+    except mysql.connector.IntegrityError as err:
+        if err.errno == 1062:
+            return jsonify(error="That algorithm is already on this solve."), 409
+        return jsonify(error=db_error_text(err)), 400
+    except mysql.connector.Error as err:
+        return jsonify(error=db_error_text(err)), 500
+    return jsonify(ok=True), 201
+
+
+@app.route("/algorithms")
+def all_algorithms():
+    try:
+        data = queries.listAlgorithms()
+    except mysql.connector.Error as err:
+        return jsonify(error=db_error_text(err)), 500
+    return jsonify([{"id": r[0], "name": r[1], "notation": r[2]} for r in data])
+
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -45,6 +45,15 @@
     .links { display:flex; flex-wrap:wrap; gap:6px 16px; margin:12px 0 4px; font-size:.9rem; }
     .links a { color:var(--muted); text-decoration:none; }
     .links a:hover { color:var(--fg); text-decoration:underline; }
+    .actions { display:flex; gap:8px; align-items:center; }
+    .actions form { margin:0; }
+    .alg-list { list-style:none; padding:0; margin:12px 0; }
+    .alg-list li { padding:8px 0; border-bottom:1px solid #262d36; }
+    .alg-list code { display:block; color:var(--muted); margin-top:2px; word-break:break-word; }
+    #algAddForm { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+    #algAddForm[hidden] { display:none; }
+    .error { color:#ff8a93; }
+    .alg-list small { display:block; margin-top:2px; color:var(--muted); }
   </style>
 </head>
 <body>
@@ -109,6 +118,25 @@
   <p id="lbEmpty" class="empty" hidden></p>
 </dialog>
 
+<dialog id="algModal">
+  <div class="lb-head">
+    <h2 id="algTitle">Algorithms</h2>
+    <button type="button" id="algClose" aria-label="Close">✕</button>
+  </div>
+
+  <ul id="algList" class="alg-list"></ul>
+  <p id="algEmpty" class="empty" hidden></p>
+
+  <button type="button" id="algAddToggle" class="primary">Add algorithm</button>
+
+  <form id="algAddForm" hidden>
+    <select id="algSelect"></select>
+    <input id="algNotes" type="text" placeholder="Notes (optional)" maxlength="255">
+    <button type="submit" class="primary">Add</button>
+  </form>
+  <p id="algError" class="error" hidden></p>
+</dialog>
+
   <h2>Your recent solves</h2>
   {% if solves %}
   <table>
@@ -123,12 +151,15 @@
     <td>{{ s[3] }}</td>
     <td>{{ s[4] or "" }}</td>
     <td>
+    <div class="actions">
+      <button type="button" class="view-algs" data-solve-id="{{ s[5] }}">View Algorithms</button>
       <form method="post" action="/solves/delete"
             onsubmit="return confirm('Delete this solve?');">
         <input type="hidden" name="solve_id" value="{{ s[5] }}">
         <button type="submit" class="danger">Delete</button>
       </form>
-    </td>
+    </div>
+  </td>
   </tr>
   {% endfor %}
 </table>
@@ -222,6 +253,121 @@ document.getElementById('lbClose').addEventListener('click', () => lbModal.close
 lbModal.addEventListener('click', (e) => { if (e.target === lbModal) lbModal.close(); });
 lbCube.addEventListener('change', loadLeaderboard);
 
+// ---- Solve algorithms modal ----
+const algModal  = document.getElementById('algModal');
+const algTitle  = document.getElementById('algTitle');
+const algList   = document.getElementById('algList');
+const algEmpty  = document.getElementById('algEmpty');
+const algForm   = document.getElementById('algAddForm');
+const algSelect = document.getElementById('algSelect');
+const algError  = document.getElementById('algError');
+const algNotes = document.getElementById('algNotes');
+let currentSolveId = null;      // the solve whose button was clicked
+let algRequest = 0;
+
+function showAlgError(msg) {
+  algError.textContent = msg || '';
+  algError.hidden = !msg;
+}
+
+async function loadSolveAlgorithms() {
+  const mine = ++algRequest;
+  algList.textContent = '';
+  algEmpty.hidden = true;
+  try {
+    const res = await fetch('/solves/' + currentSolveId + '/algorithms');
+    if (!res.ok) throw new Error();
+    const rows = await res.json();
+    if (mine !== algRequest) return;
+    if (rows.length === 0) {
+      algEmpty.textContent = 'No algorithms recorded for this solve yet.';
+      algEmpty.hidden = false;
+      return;
+    }
+    rows.forEach((a) => {
+      const li = document.createElement('li');
+      const name = document.createElement('strong');
+      const code = document.createElement('code');
+      name.textContent = a.name;
+      code.textContent = a.notation;
+      li.append(name, code);
+      if (a.notes) {
+        const note = document.createElement('small');
+        note.textContent = a.notes;
+        li.appendChild(note);
+      }
+      algList.appendChild(li);
+    });
+  } catch (e) {
+    if (mine !== algRequest) return;
+    algEmpty.textContent = 'Could not load algorithms.';
+    algEmpty.hidden = false;
+  }
+}
+
+async function loadAlgorithmChoices() {
+  algSelect.textContent = '';
+  try {
+    const res = await fetch('/algorithms');
+    if (!res.ok) throw new Error();
+    const rows = await res.json();
+    if (rows.length === 0) {
+      showAlgError('There are no algorithms in the database yet.');
+      return;
+    }
+    rows.forEach((a) => {
+      const opt = document.createElement('option');
+      opt.value = a.id;
+      opt.textContent = a.name;
+      algSelect.appendChild(opt);
+    });
+  } catch (e) {
+    showAlgError('Could not load the algorithm list.');
+  }
+}
+
+document.querySelectorAll('.view-algs').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    currentSolveId = btn.dataset.solveId;
+    algTitle.textContent = 'Algorithms for solve #' + currentSolveId;
+    algForm.hidden = true;
+    showAlgError('');
+    algModal.showModal();
+    loadSolveAlgorithms();
+  });
+});
+
+document.getElementById('algAddToggle').addEventListener('click', () => {
+  showAlgError('');
+  algForm.hidden = !algForm.hidden;
+  if (!algForm.hidden) loadAlgorithmChoices();
+});
+
+algForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showAlgError('');
+  try {
+    const res = await fetch('/solves/' + currentSolveId + '/algorithms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ algorithm_id: algSelect.value, notes: algNotes.value })
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      showAlgError(body.error || 'Could not add the algorithm.');
+      return;
+    }
+    algNotes.value = '';
+    algForm.hidden = true;
+    loadSolveAlgorithms();
+  } catch (err) {
+    showAlgError('Could not add the algorithm.');
+  }
+});
+
+document.getElementById('algClose').addEventListener('click', () => algModal.close());
+algModal.addEventListener('click', (e) => { if (e.target === algModal) algModal.close(); });
+
   function newScramble() {
     currentScramble = generateScramble();
     scrambleEl.textContent = currentScramble;
@@ -271,7 +417,7 @@ lbCube.addEventListener('change', loadLeaderboard);
   }
 
   document.addEventListener('keydown', (e) => {
-    if (lbModal.open) return;
+    if (lbModal.open || algModal.open) return;
     if (e.code !== 'Space' || e.repeat) return;
     // don't hijack the spacebar while using the save form controls
     if (['SELECT', 'BUTTON', 'INPUT'].includes(document.activeElement.tagName) && state !== 'running') return;
@@ -279,7 +425,7 @@ lbCube.addEventListener('change', loadLeaderboard);
     press();
   });
   document.addEventListener('keyup', (e) => {
-    if (lbModal.open) return;
+    if (lbModal.open || algModal.open) return;
     if (e.code !== 'Space') return;
     if (['SELECT', 'BUTTON', 'INPUT'].includes(document.activeElement.tagName) && state === 'idle') return;
     e.preventDefault();
