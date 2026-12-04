@@ -90,6 +90,10 @@ def new_solve():
         penalty = request.form.get("penalty") or None
         if penalty not in (None, "+2", "DNF"):
             raise ValueError("Invalid penalty")
+
+        if penalty == "+2":
+            time_ms += 2000
+        
         queries.createSolve(CURRENT_USER_ID, cube_id, time_ms, scramble, datetime.now(), penalty)
         flash(f"Solve saved: {format_ms(time_ms)}.")
     except ValueError as err:
