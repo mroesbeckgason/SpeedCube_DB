@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports · Speedcube Platform</title>
+  <style>
+    :root { --bg:#111418; --fg:#e8eaed; --muted:#8a919a; --card:#1b2027; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-size: 1.3rem; margin: 0 0 16px; }
+    h2 { font-size: 1.05rem; margin: 32px 0 12px; }
+    a { color:#8ab4ff; }
+    table { width:100%; border-collapse:collapse; background:var(--card); border-radius:10px; overflow:hidden; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #262d36; }
+    th { color:var(--muted); font-weight:500; font-size:.85rem; }
+    tr:last-child td { border-bottom:none; }
+    td.time { font-variant-numeric: tabular-nums; }
+    .empty { color:var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Reports</h1>
+  <p><a href="/">&larr; Back to the timer</a></p>
+
+  <h2>Best time for each cube type</h2>
+  <table>
+    <tr><th>Cube</th><th>User</th><th>Time</th></tr>
+  {% for r in best_cube %}
+    <tr><td>{{ r.CUBE_NAME }}</td><td>{{ r.USERNAME }}</td><td class="time">{{ r.TIME|ms }}</td></tr>
+  {% else %}
+    <tr><td colspan="3" class="empty">Nothing to show.</td></tr>
+  {% endfor %}
+  </table>
+
+  <h2>Every user's best time</h2>
+  <table>
+    <tr><th>User</th><th>Cube</th><th>Time</th></tr>
+  {% for r in best_user %}
+    <tr><td>{{ r.USERNAME }}</td><td>{{ r.CUBE_NAME or '—' }}</td><td class="time">{{ r.TIME|ms }}</td></tr>
+  {% else %}
+    <tr><td colspan="3" class="empty">Nothing to show.</td></tr>
+  {% endfor %}
+  </table>
+
+  <h2>Users with a 3x3 time of 10 seconds or under</h2>
+  <table>
+    <tr><th>User</th><th>Time</th></tr>
+  {% for r in sub10 %}
+    <tr><td>{{ r.USERNAME }}</td><td class="time">{{ r.TIME|ms }}</td></tr>
+  {% else %}
+    <tr><td colspan="2" class="empty">Nobody yet.</td></tr>
+  {% endfor %}
+  </table>
+
+  <h2>Friend count per user</h2>
+  <table>
+    <tr><th>User</th><th>Friends</th></tr>
+  {% for r in friend_counts %}
+    <tr><td>{{ r.USERNAME }}</td><td>{{ r.FRIEND_COUNT }}</td></tr>
+  {% else %}
+    <tr><td colspan="2" class="empty">Nothing to show.</td></tr>
+  {% endfor %}
+  </table>
+
+  <h2>Most recently solved cube per user</h2>
+  <table>
+    <tr><th>User</th><th>Cube</th><th>Date</th></tr>
+  {% for r in latest %}
+    <tr><td>{{ r.USERNAME }}</td><td>{{ r.NAME }}</td><td>{{ r.NEWEST_DATE.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+  {% else %}
+    <tr><td colspan="3" class="empty">Nothing to show.</td></tr>
+  {% endfor %}
+  </table>
+
+  <h2>Fastest solve per cube type</h2>
+  <table>
+    <tr><th>Cube</th><th>User</th><th>Time</th><th>Penalty</th><th>Date</th></tr>
+  {% for r in fastest %}
+    <tr><td>{{ r.CUBE_NAME }}</td><td>{{ r.USERNAME }}</td><td class="time">{{ r.TIME|ms }}</td><td>{{ r.PENALTY or '' }}</td><td>{{ r.DATE.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">Nothing to show.</td></tr>
+  {% endfor %}
+  </table>
+
+  <h2>All solves</h2>
+  <table>
+    <tr><th>User</th><th>Cube</th><th>Time</th><th>Penalty</th><th>Date</th></tr>
+  {% for r in all_solves %}
+    <tr><td>{{ r.USERNAME }}</td><td>{{ r.CUBE_NAME }}</td><td class="time">{{ r.TIME|ms }}</td><td>{{ r.PENALTY or '' }}</td><td>{{ r.DATE.strftime('%Y-%m-%d %H:%M') }}</td></tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">Nothing to show.</td></tr>
+  {% endfor %}
+  </table>
+
+  <h2>Users with at least one solve</h2>
+  <p>{{ solvers | map(attribute='USERNAME') | join(', ') or 'None.' }}</p>
+</main>
+</body>
+</html>

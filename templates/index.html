@@ -42,6 +42,9 @@
     .lb-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
     .lb-head h2 { margin:0; }
     #lbTable { margin-top:12px; background:transparent; }
+    .links { display:flex; flex-wrap:wrap; gap:6px 16px; margin:12px 0 4px; font-size:.9rem; }
+    .links a { color:var(--muted); text-decoration:none; }
+    .links a:hover { color:var(--fg); text-decoration:underline; }
   </style>
 </head>
 <body>
@@ -49,6 +52,10 @@
   <h1>Speedcube Timer</h1>
 
   <button type="button" id="lbOpen">Leaderboard</button>
+
+  <nav class="links">
+    <a href="/reports">Reports</a>
+  </nav>
 
   {% with messages = get_flashed_messages() %}
     {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
