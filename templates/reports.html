@@ -25,16 +25,6 @@
   <h1>Reports</h1>
   <p><a href="/">&larr; Back to the timer</a></p>
 
-  <h2>Best time for each cube type</h2>
-  <table>
-    <tr><th>Cube</th><th>User</th><th>Time</th></tr>
-  {% for r in best_cube %}
-    <tr><td>{{ r.CUBE_NAME }}</td><td>{{ r.USERNAME }}</td><td class="time">{{ r.TIME|ms }}</td></tr>
-  {% else %}
-    <tr><td colspan="3" class="empty">Nothing to show.</td></tr>
-  {% endfor %}
-  </table>
-
   <h2>Every user's best time</h2>
   <table>
     <tr><th>User</th><th>Cube</th><th>Time</th></tr>
