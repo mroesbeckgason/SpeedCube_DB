@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speedcube Platform</title>
+  <style>
+    :root { --bg:#111418; --fg:#e8eaed; --muted:#8a919a; --card:#1b2027; --ready:#2ecc71; --hold:#e74c3c; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+    main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+    h1 { font-size: 1.3rem; margin: 0 0 16px; }
+    h2 { font-size: 1.05rem; margin: 32px 0 12px; }
+    .flash { background:#2a3340; padding:8px 12px; border-radius:6px; margin-bottom:8px; }
+
+    .scramble { text-align:center; color:var(--muted); font-size:1.1rem; letter-spacing:.04em;
+                min-height:2.6em; margin-bottom:8px; }
+    #timer { background:var(--card); border-radius:12px; text-align:center; padding:56px 12px;
+             font-size:4.5rem; font-variant-numeric: tabular-nums; user-select:none; cursor:pointer;
+             touch-action:manipulation; }
+    #timer.holding { color:var(--hold); }
+    #timer.ready   { color:var(--ready); }
+    .hint { text-align:center; color:var(--muted); font-size:.85rem; margin-top:8px; }
+
+    #saveForm { display:none; margin-top:16px; background:var(--card); padding:14px; border-radius:10px;
+                gap:12px; align-items:center; flex-wrap:wrap; }
+    #saveForm.show { display:flex; }
+    select, button { font:inherit; padding:6px 10px; border-radius:6px; border:1px solid #333b45;
+                     background:#242b34; color:var(--fg); }
+    button { cursor:pointer; }
+    button.primary { background:#3b82f6; border-color:#3b82f6; }
+
+    table { width:100%; border-collapse:collapse; background:var(--card); border-radius:10px; overflow:hidden; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid #262d36; }
+    th { color:var(--muted); font-weight:500; font-size:.85rem; }
+    tr:last-child td { border-bottom:none; }
+    td.time { font-variant-numeric: tabular-nums; }
+    .empty { color:var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Speedcube Timer</h1>
+
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+  {% endwith %}
+
+  <div class="scramble" id="scramble"></div>
+  <div id="timer" tabindex="0">0.000</div>
+  <div class="hint">Hold <b>Space</b> (or press and hold the timer) until it turns green, release to start, press again to stop.</div>
+
+  <!-- Appears after a solve is stopped. Posts to a route you implement. -->
+  <form id="saveForm" method="post" action="/solves/new">
+    <span id="resultLabel"></span>
+    <label>Cube
+      <select name="cube_id">
+        {% for c in cube_types %}
+          <option value="{{ c[0] }}">{{ c[1] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Penalty
+      <select name="penalty">
+        <option value="">None</option>
+        <option value="+2">+2</option>
+        <option value="DNF">DNF</option>
+      </select>
+    </label>
+    <input type="hidden" name="time_ms" id="timeMs">
+    <input type="hidden" name="scramble" id="scrambleField">
+    <button type="submit" class="primary">Save solve</button>
+    <button type="button" id="discardBtn">Discard</button>
+  </form>
+
+  <h2>Your recent solves</h2>
+  {% if solves %}
+  <table>
+    <tr><th>Cube</th><th>Time</th><th>Scramble</th><th>Date</th><th>Penalty</th></tr>
+    {% for s in solves %}
+    <tr>
+      <td>{{ s[0] }}</td>
+      <td class="time">{{ "%.3f"|format(s[1] / 1000) }}</td>
+      <td>{{ s[2] or "" }}</td>
+      <td>{{ s[3] }}</td>
+      <td>{{ s[4] or "" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="empty">No solves yet. Hold space and go!</p>
+  {% endif %}
+</main>
+
+<script>
+(function () {
+  const timerEl = document.getElementById('timer');
+  const scrambleEl = document.getElementById('scramble');
+  const form = document.getElementById('saveForm');
+  const resultLabel = document.getElementById('resultLabel');
+  const timeMsField = document.getElementById('timeMs');
+  const scrambleField = document.getElementById('scrambleField');
+  const HOLD_MS = 300;
+
+  let state = 'idle';           // idle | holding | ready | running | stopped
+  let holdTimeout = null;
+  let startTime = 0;
+  let rafId = null;
+  let currentScramble = '';
+
+  function fmt(ms) {
+    const total = Math.floor(ms);
+    const minutes = Math.floor(total / 60000);
+    const seconds = ((total % 60000) / 1000).toFixed(3);
+    return minutes > 0 ? minutes + ':' + seconds.padStart(6, '0') : seconds;
+  }
+
+  // Standard 3x3 scramble (20 moves, no same-face or same-axis-sandwich repeats)
+  function generateScramble(len = 20) {
+    const faces = ['U', 'D', 'L', 'R', 'F', 'B'];
+    const axis = { U:0, D:0, L:1, R:1, F:2, B:2 };
+    const mods = ['', "'", '2'];
+    const moves = [];
+    let last = null, prev = null;
+    while (moves.length < len) {
+      const f = faces[Math.floor(Math.random() * 6)];
+      if (f === last) continue;
+      if (prev && axis[f] === axis[last] && axis[f] === axis[prev]) continue;
+      moves.push(f + mods[Math.floor(Math.random() * 3)]);
+      prev = last; last = f;
+    }
+    return moves.join(' ');
+  }
+
+  function newScramble() {
+    currentScramble = generateScramble();
+    scrambleEl.textContent = currentScramble;
+  }
+
+  function setClass(c) { timerEl.className = c || ''; }
+
+  function tick() {
+    timerEl.textContent = fmt(performance.now() - startTime);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function press() {
+    if (state === 'running') {
+      const elapsed = performance.now() - startTime;
+      cancelAnimationFrame(rafId);
+      timerEl.textContent = fmt(elapsed);
+      state = 'stopped';
+      setClass('');
+      resultLabel.textContent = 'Time: ' + fmt(elapsed);
+      timeMsField.value = Math.round(elapsed);
+      scrambleField.value = currentScramble;
+      form.classList.add('show');
+      return;
+    }
+    if (state === 'idle' || state === 'stopped') {
+      state = 'holding';
+      setClass('holding');
+      holdTimeout = setTimeout(() => {
+        if (state === 'holding') { state = 'ready'; setClass('ready'); }
+      }, HOLD_MS);
+    }
+  }
+
+  function release() {
+    if (state === 'ready') {
+      form.classList.remove('show');
+      state = 'running';
+      setClass('');
+      startTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    } else if (state === 'holding') {
+      clearTimeout(holdTimeout);
+      state = 'idle';
+      setClass('');
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || e.repeat) return;
+    // don't hijack the spacebar while using the save form controls
+    if (['SELECT', 'BUTTON', 'INPUT'].includes(document.activeElement.tagName) && state !== 'running') return;
+    e.preventDefault();
+    press();
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.code !== 'Space') return;
+    if (['SELECT', 'BUTTON', 'INPUT'].includes(document.activeElement.tagName) && state === 'idle') return;
+    e.preventDefault();
+    release();
+  });
+
+  // Touch / mouse support
+  timerEl.addEventListener('pointerdown', (e) => { e.preventDefault(); press(); });
+  timerEl.addEventListener('pointerup',   (e) => { e.preventDefault(); release(); });
+
+  document.getElementById('discardBtn').addEventListener('click', () => {
+    form.classList.remove('show');
+    timerEl.textContent = '0.000';
+    state = 'idle';
+    newScramble();
+  });
+
+  newScramble();
+})();
+</script>
+</body>
+</html>

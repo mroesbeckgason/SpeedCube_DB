@@ -136,3 +136,18 @@ def createSolve(user_id, cube_id, time_ms, scramble, date, penalty):
         VALUES (%s, %s, %s, %s, %s, %s)
     """
     return db.execute(sql, (user_id, cube_id, time_ms, scramble, date, penalty))
+
+def listUserTimes(user_id):
+    sql = """
+            SELECT CUBE_ID, TIME, SCRAMBLE, DATE, PENALTY
+            FROM SOLVE
+            WHERE USER_ID = %s
+            ORDER BY DATE DESC
+            """
+    return db.query(sql, (user_id,))
+
+def listCubeTypes():
+    sql = """
+        SELECT * FROM CUBE_TYPE
+    """
+    return db.query(sql, ())
