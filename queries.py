@@ -153,3 +153,9 @@ def listCubeTypes():
         SELECT * FROM CUBE_TYPE
     """
     return db.query(sql, ())
+
+def displayLeaderboard(cube_id):
+    sql = """
+        CALL DISPLAY_LEADERBOARD(%s, 10)
+    """
+    return db.query(sql, (cube_id,))

@@ -36,11 +36,19 @@
     tr:last-child td { border-bottom:none; }
     td.time { font-variant-numeric: tabular-nums; }
     .empty { color:var(--muted); }
+    dialog { background:var(--card); color:var(--fg); border:1px solid #333b45; border-radius:12px;
+         padding:18px; width:min(480px, 92vw); }
+    dialog::backdrop { background:rgba(0,0,0,.6); }
+    .lb-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .lb-head h2 { margin:0; }
+    #lbTable { margin-top:12px; background:transparent; }
   </style>
 </head>
 <body>
 <main>
   <h1>Speedcube Timer</h1>
+
+  <button type="button" id="lbOpen">Leaderboard</button>
 
   {% with messages = get_flashed_messages() %}
     {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
@@ -72,6 +80,27 @@
     <button type="submit" class="primary">Save solve</button>
     <button type="button" id="discardBtn">Discard</button>
   </form>
+
+  <dialog id="lbModal">
+  <div class="lb-head">
+    <h2>Leaderboard</h2>
+    <button type="button" id="lbClose" aria-label="Close">✕</button>
+  </div>
+
+  <label>Cube
+    <select id="lbCube">
+      {% for c in cube_types %}
+        <option value="{{ c[0] }}">{{ c[1] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <table id="lbTable">
+    <tr><th>#</th><th>Solver</th><th>Time</th></tr>
+    <tbody id="lbBody"></tbody>
+  </table>
+  <p id="lbEmpty" class="empty" hidden></p>
+</dialog>
 
   <h2>Your recent solves</h2>
   {% if solves %}
@@ -141,6 +170,51 @@
     return moves.join(' ');
   }
 
+  // ---- Leaderboard modal ----
+const lbModal = document.getElementById('lbModal');
+const lbCube  = document.getElementById('lbCube');
+const lbBody  = document.getElementById('lbBody');
+const lbEmpty = document.getElementById('lbEmpty');
+let lbRequest = 0;
+
+async function loadLeaderboard() {
+  const mine = ++lbRequest;            // ignore stale responses if the dropdown changes quickly
+  lbBody.textContent = '';
+  lbEmpty.hidden = true;
+  try {
+    const res = await fetch('/leaderboard/' + encodeURIComponent(lbCube.value));
+    if (!res.ok) throw new Error('bad response');
+    const rows = await res.json();
+    if (mine !== lbRequest) return;
+    if (rows.length === 0) {
+      lbEmpty.textContent = 'No solves for this cube yet.';
+      lbEmpty.hidden = false;
+      return;
+    }
+    rows.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      [i + 1, r.username, fmt(r.time_ms)].forEach((v) => {
+        const td = document.createElement('td');
+        td.textContent = v;            // textContent, so usernames can't inject HTML
+        tr.appendChild(td);
+      });
+      lbBody.appendChild(tr);
+    });
+  } catch (e) {
+    if (mine !== lbRequest) return;
+    lbEmpty.textContent = 'Could not load the leaderboard.';
+    lbEmpty.hidden = false;
+  }
+}
+
+document.getElementById('lbOpen').addEventListener('click', () => {
+  lbModal.showModal();
+  loadLeaderboard();
+});
+document.getElementById('lbClose').addEventListener('click', () => lbModal.close());
+lbModal.addEventListener('click', (e) => { if (e.target === lbModal) lbModal.close(); });
+lbCube.addEventListener('change', loadLeaderboard);
+
   function newScramble() {
     currentScramble = generateScramble();
     scrambleEl.textContent = currentScramble;
@@ -190,6 +264,7 @@
   }
 
   document.addEventListener('keydown', (e) => {
+    if (lbModal.open) return;
     if (e.code !== 'Space' || e.repeat) return;
     // don't hijack the spacebar while using the save form controls
     if (['SELECT', 'BUTTON', 'INPUT'].includes(document.activeElement.tagName) && state !== 'running') return;
@@ -197,6 +272,7 @@
     press();
   });
   document.addEventListener('keyup', (e) => {
+    if (lbModal.open) return;
     if (e.code !== 'Space') return;
     if (['SELECT', 'BUTTON', 'INPUT'].includes(document.activeElement.tagName) && state === 'idle') return;
     e.preventDefault();

@@ -1,4 +1,4 @@
-from flask import Flask, request, redirect, url_for, flash, render_template
+from flask import Flask, request, redirect, url_for, flash, render_template, jsonify
 import queries
 import datetime
 import mysql.connector
@@ -47,6 +47,17 @@ def create_solve():
         flash(f"Error saving solve: {err.msg}")
 
     return redirect(url_for("home"))
+
+
+
+@app.route("/leaderboard/<int:cube_id>")
+def leaderboard(cube_id):
+    try:
+        rows = queries.displayLeaderboard(cube_id)
+    except mysql.connector.Error as err:
+        return jsonify(error=err.msg), 500
+    # Adjust these indexes to match the columns DISPLAY_LEADERBOARD returns
+    return jsonify([{"username": r[0], "time_ms": int(r[1])} for r in rows])
 
 
 
