@@ -67,6 +67,11 @@ mysql -u [database user] -p [database name] < schema.sql
 python app.py
 ```
 Then open the local address shown in the terminal in your browser.
+
+## AI Assistance
+AI tools were used for a significant portion of the HTML and CSS
+The main focus of our own work was the MySQL backend and connection through python.
+We reviewed AI-assisted code.
  
 ## Authors
 - Mason Groesbeck
